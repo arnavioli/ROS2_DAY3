@@ -1,128 +1,217 @@
-# Simple Mobile Robot using ROS2 Jazzy and Gazebo
+# Simple Mobile Robot using ROS
 
-## About
+## Overview
 
-This project is a simple differential drive mobile robot made using **ROS2 Jazzy** and **Gazebo Harmonic**.
+This project demonstrates the development of a simple differential drive mobile robot using the Robot Operating System (ROS). The robot is capable of moving based on keyboard commands provided through the `teleop_twist_keyboard` package. Additionally, it is equipped with a simulated ultrasonic sensor that continuously measures and displays the distance between the robot and nearby obstacles.
 
-The robot can:
-- Move using `/cmd_vel`
-- Be visualized in RViz2
-- Spawn inside Gazebo
-- Publish odometry and TF
-- Simulate an ultrasonic sensor
-
-The ultrasonic sensor is created using a single beam GPU LiDAR to behave like a basic distance sensor.
+The project serves as an introduction to robot modeling, simulation, teleoperation, and sensor integration in ROS.
 
 ---
 
-## Folder Structure
+## Features
+
+- Differential drive mobile robot
+- Keyboard-based teleoperation using `teleop_twist_keyboard`
+- Simulated ultrasonic distance sensor
+- Real-time obstacle distance measurement
+- Robot visualization using RViz
+- Gazebo simulation support
+- Modular ROS package structure
+
+---
+
+## Technologies Used
+
+- ROS (Robot Operating System)
+- URDF (Unified Robot Description Format)
+- Gazebo
+- RViz
+- Python
+- XML (Launch Files)
+
+---
+
+## Project Structure
 
 ```
-simple_mobile_robot
+simple_mobile_robot/
 │
-├── launch
-│   ├── display.launch.py
-│   └── gazebo.launch.py
-│
-├── rviz
-│   └── simple_mobile_robot.rviz
-│
-├── urdf
-│   └── simple_mobile_robot.urdf
-│
-├── simple_mobile_robot
-│   ├── __init__.py
-│   └── diif_drive_sim.py
-│
-├── package.xml
-├── setup.py
-└── README.md
+├── launch/              # Launch files
+├── urdf/                # Robot description files
+├── meshes/              # Robot meshes (if applicable)
+├── worlds/              # Gazebo world files
+├── rviz/                # RViz configuration
+├── scripts/             # Python scripts
+├── config/              # Configuration files
+├── CMakeLists.txt
+└── package.xml
 ```
 
 ---
 
-## Requirements
+## Prerequisites
 
-- Ubuntu 24.04
-- ROS2 Jazzy
-- Gazebo Harmonic
-- RViz2
+Before running this project, ensure the following are installed:
+
+- Ubuntu 20.04
+- ROS Noetic
+- Gazebo
+- RViz
+- Python 3
 
 ---
 
-## Build the Package
+## Installation
+
+Clone the repository into your catkin workspace.
 
 ```bash
-cd ~/ROS2_DAY3/SIMPLE_MOBILE_ROBOT
+cd ~/catkin_ws/src
 
-colcon build --symlink-install
-
-source install/setup.bash
+git clone https://github.com/Elective487/ros_day3.git
 ```
 
----
-
-## Run RViz
+Build the workspace.
 
 ```bash
-ros2 launch simple_mobile_robot display.launch.py
+cd ~/catkin_ws
+
+catkin_make
 ```
 
----
-
-## Run Gazebo
+Source the workspace.
 
 ```bash
-ros2 launch simple_mobile_robot gazebo.launch.py
+source devel/setup.bash
 ```
 
 ---
 
-## Topics Used
+## Running the Project
 
-- `/cmd_vel`
-- `/odom`
-- `/tf`
-- `/ultrasonic_scan`
+### Launch the Robot
+
+```bash
+roslaunch simple_mobile_robot display.launch
+```
+
+or launch the simulation (depending on your package):
+
+```bash
+roslaunch simple_mobile_robot gazebo.launch
+```
 
 ---
 
-## Robot Features
+### Teleoperate the Robot
 
-- Differential drive robot
-- Two drive wheels
-- One caster wheel
-- Ultrasonic sensor
-- RViz visualization
-- Gazebo simulation
+Open a new terminal.
+
+```bash
+rosrun teleop_twist_keyboard teleop_twist_keyboard.py
+```
+
+Use the following keys to control the robot:
+
+```
+   u    i    o
+   j    k    l
+   m    ,    .
+```
+
+- **i** → Forward
+- **,** → Backward
+- **j** → Rotate Left
+- **l** → Rotate Right
+- **k** → Stop
 
 ---
 
 ## Ultrasonic Sensor
 
-The ultrasonic sensor is attached to the front of the robot.
+The robot includes a simulated ultrasonic sensor that continuously measures the distance between the robot and obstacles.
 
-Settings used:
-- Update Rate: 10 Hz
-- Range: 0.03 m to 3.0 m
-- Topic: `/ultrasonic_scan`
+The sensor publishes distance readings in real time, allowing the robot's surroundings to be monitored during simulation.
+
+Example output:
+
+```
+Distance : 1.85 m
+Distance : 1.42 m
+Distance : 0.93 m
+Distance : 0.54 m
+```
+
+As the robot approaches an object, the reported distance decreases accordingly.
+
+---
+
+## Working Principle
+
+1. The robot model is defined using URDF.
+2. Launch files initialize the robot model in RViz or Gazebo.
+3. The `teleop_twist_keyboard` node publishes velocity commands to the `/cmd_vel` topic.
+4. The robot subscribes to these commands and moves accordingly.
+5. The ultrasonic sensor continuously detects nearby obstacles.
+6. Distance measurements are displayed in real time while the robot is moving.
+
+---
+
+## ROS Nodes
+
+| Node | Description |
+|------|-------------|
+| Robot State Publisher | Publishes robot transforms |
+| Joint State Publisher | Publishes joint states |
+| teleop_twist_keyboard | Sends velocity commands using the keyboard |
+| Ultrasonic Sensor Node | Calculates and publishes obstacle distance |
+
+---
+
+## Topics
+
+| Topic | Description |
+|--------|-------------|
+| `/cmd_vel` | Velocity commands for robot movement |
+| `/joint_states` | Joint information |
+| `/tf` | Robot transformations |
+| Ultrasonic sensor topic | Publishes measured obstacle distance |
+
+---
+
+## Applications
+
+This project demonstrates:
+
+- Robot modeling in ROS
+- Differential drive kinematics
+- Keyboard teleoperation
+- Sensor integration
+- Gazebo simulation
+- RViz visualization
+- Basic obstacle detection
 
 ---
 
 ## Future Improvements
 
-- Obstacle avoidance
-- SLAM
-- Navigation2
-- Camera sensor
-- Better robot model
+- Add LiDAR sensor
+- Integrate camera vision
+- Implement autonomous obstacle avoidance
+- Add SLAM for mapping
+- Implement path planning using the ROS Navigation Stack
 
 ---
 
 ## Author
 
-Arnav Dhaval
+**arnavioli**
 
-BNM Institute of Technology
+GitHub Repository:
+https://github.com/arnavioli/ROS2_DAY3
 
-ECE Department
+---
+
+## License
+
+This project is intended for educational purposes.
