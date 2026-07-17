@@ -1,33 +1,33 @@
-# Simple Mobile Robot using ROS
+# Simple Mobile Robot using ROS 2 Jazzy
 
 ## Overview
 
-This project demonstrates the development of a simple differential drive mobile robot using the Robot Operating System (ROS). The robot is capable of moving based on keyboard commands provided through the `teleop_twist_keyboard` package. Additionally, it is equipped with a simulated ultrasonic sensor that continuously measures and displays the distance between the robot and nearby obstacles.
+This project demonstrates a simple differential drive mobile robot developed using **ROS 2 Jazzy** and **Gazebo Harmonic**. The robot can be controlled using keyboard commands through the `teleop_twist_keyboard` package. It also includes a simulated ultrasonic sensor that detects nearby obstacles and publishes distance readings in real time.
 
-The project serves as an introduction to robot modeling, simulation, teleoperation, and sensor integration in ROS.
+This project was created to learn the basics of robot modeling, simulation, teleoperation, and sensor integration using ROS 2.
 
 ---
 
 ## Features
 
 - Differential drive mobile robot
-- Keyboard-based teleoperation using `teleop_twist_keyboard`
-- Simulated ultrasonic distance sensor
-- Real-time obstacle distance measurement
-- Robot visualization using RViz
-- Gazebo simulation support
-- Modular ROS package structure
+- Keyboard teleoperation
+- Simulated ultrasonic sensor
+- Real-time obstacle distance detection
+- Robot visualization in RViz2
+- Gazebo Harmonic simulation
+- ROS-Gazebo bridge
 
 ---
 
 ## Technologies Used
 
-- ROS (Robot Operating System)
-- URDF (Unified Robot Description Format)
-- Gazebo
-- RViz
+- ROS 2 Jazzy
+- Gazebo Harmonic
+- RViz2
+- URDF
 - Python
-- XML (Launch Files)
+- XML
 
 ---
 
@@ -36,182 +36,151 @@ The project serves as an introduction to robot modeling, simulation, teleoperati
 ```
 simple_mobile_robot/
 │
-├── launch/              # Launch files
-├── urdf/                # Robot description files
-├── meshes/              # Robot meshes (if applicable)
-├── worlds/              # Gazebo world files
-├── rviz/                # RViz configuration
-├── scripts/             # Python scripts
-├── config/              # Configuration files
-├── CMakeLists.txt
-└── package.xml
+├── launch/
+├── urdf/
+├── rviz/
+├── simple_mobile_robot/
+├── package.xml
+├── setup.py
+├── setup.cfg
+└── README.md
 ```
 
 ---
 
-## Prerequisites
+## Requirements
 
-Before running this project, ensure the following are installed:
-
-- Ubuntu 20.04
-- ROS Noetic
-- Gazebo
-- RViz
-- Python 3
+- Ubuntu 24.04
+- ROS 2 Jazzy
+- Gazebo Harmonic
+- RViz2
 
 ---
 
 ## Installation
 
-Clone the repository into your catkin workspace.
+Clone the repository.
 
 ```bash
-cd ~/catkin_ws/src
-
-git clone https://github.com/Elective487/ros_day3.git
+git clone https://github.com/arnavioli/ROS2_DAY3.git
 ```
 
-Build the workspace.
+Go to the package directory.
 
 ```bash
-cd ~/catkin_ws
+cd ROS2_DAY3/SIMPLE_MOBILE_ROBOT
+```
 
-catkin_make
+Build the package.
+
+```bash
+colcon build --symlink-install
 ```
 
 Source the workspace.
 
 ```bash
-source devel/setup.bash
+source install/setup.bash
 ```
 
 ---
 
 ## Running the Project
 
-### Launch the Robot
+### Launch RViz
 
 ```bash
-roslaunch simple_mobile_robot display.launch
+ros2 launch simple_mobile_robot display.launch.py
 ```
 
-or launch the simulation (depending on your package):
+### Launch Gazebo
 
 ```bash
-roslaunch simple_mobile_robot gazebo.launch
+ros2 launch simple_mobile_robot gazebo.launch.py
 ```
 
 ---
 
-### Teleoperate the Robot
+## Control the Robot
 
-Open a new terminal.
+Open a new terminal and run:
 
 ```bash
-rosrun teleop_twist_keyboard teleop_twist_keyboard.py
+ros2 run teleop_twist_keyboard teleop_twist_keyboard
 ```
 
-Use the following keys to control the robot:
+Use the following keys to move the robot:
 
 ```
-   u    i    o
-   j    k    l
-   m    ,    .
+u    i    o
+j    k    l
+m    ,    .
 ```
 
-- **i** → Forward
-- **,** → Backward
-- **j** → Rotate Left
-- **l** → Rotate Right
+- **i** → Move Forward
+- **,** → Move Backward
+- **j** → Turn Left
+- **l** → Turn Right
 - **k** → Stop
 
 ---
 
 ## Ultrasonic Sensor
 
-The robot includes a simulated ultrasonic sensor that continuously measures the distance between the robot and obstacles.
+The robot has a simulated ultrasonic sensor mounted at the front. The sensor is implemented using a single-beam GPU LiDAR to behave like an ultrasonic distance sensor.
 
-The sensor publishes distance readings in real time, allowing the robot's surroundings to be monitored during simulation.
-
-Example output:
+Published topic:
 
 ```
-Distance : 1.85 m
-Distance : 1.42 m
-Distance : 0.93 m
-Distance : 0.54 m
+/ultrasonic_scan
 ```
 
-As the robot approaches an object, the reported distance decreases accordingly.
+The sensor continuously measures the distance to nearby obstacles while the robot is moving.
 
 ---
 
-## Working Principle
+## Working
 
-1. The robot model is defined using URDF.
-2. Launch files initialize the robot model in RViz or Gazebo.
-3. The `teleop_twist_keyboard` node publishes velocity commands to the `/cmd_vel` topic.
-4. The robot subscribes to these commands and moves accordingly.
+1. The robot model is created using URDF.
+2. Gazebo loads the robot into the simulation.
+3. Keyboard commands are published to the `/cmd_vel` topic.
+4. The robot moves according to the received commands.
 5. The ultrasonic sensor continuously detects nearby obstacles.
-6. Distance measurements are displayed in real time while the robot is moving.
+6. RViz2 displays the robot model and TF frames.
 
 ---
 
-## ROS Nodes
-
-| Node | Description |
-|------|-------------|
-| Robot State Publisher | Publishes robot transforms |
-| Joint State Publisher | Publishes joint states |
-| teleop_twist_keyboard | Sends velocity commands using the keyboard |
-| Ultrasonic Sensor Node | Calculates and publishes obstacle distance |
-
----
-
-## Topics
+## ROS Topics
 
 | Topic | Description |
 |--------|-------------|
-| `/cmd_vel` | Velocity commands for robot movement |
-| `/joint_states` | Joint information |
-| `/tf` | Robot transformations |
-| Ultrasonic sensor topic | Publishes measured obstacle distance |
-
----
-
-## Applications
-
-This project demonstrates:
-
-- Robot modeling in ROS
-- Differential drive kinematics
-- Keyboard teleoperation
-- Sensor integration
-- Gazebo simulation
-- RViz visualization
-- Basic obstacle detection
+| `/cmd_vel` | Robot movement commands |
+| `/odom` | Robot odometry |
+| `/tf` | Robot transforms |
+| `/ultrasonic_scan` | Ultrasonic sensor readings |
 
 ---
 
 ## Future Improvements
 
 - Add LiDAR sensor
-- Integrate camera vision
-- Implement autonomous obstacle avoidance
-- Add SLAM for mapping
-- Implement path planning using the ROS Navigation Stack
+- Add camera sensor
+- Obstacle avoidance
+- SLAM
+- Navigation2
 
 ---
 
 ## Author
 
-**arnavioli**
+**Arnav Dhaval**
 
-GitHub Repository:
-https://github.com/arnavioli/ROS2_DAY3
+GitHub: https://github.com/arnavioli
+
+Repository: https://github.com/arnavioli/ROS2_DAY3
 
 ---
 
 ## License
 
-This project is intended for educational purposes.
+This project is created for learning and educational purposes.
